@@ -1,0 +1,530 @@
+
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>서울 날씨 대시보드</title>
+
+<style>
+/* 기본 스타일 초기화 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+    background: linear-gradient(135deg, #dceeff, #eef5ff);
+    color: #26364b;
+    min-height: 100vh;
+    padding: 30px 16px;
+}
+
+/* 전체 앱 컨테이너 */
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+/* 상단 제목 */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.header p {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 7px;
+}
+
+.location {
+    background: white;
+    padding: 10px 16px;
+    border-radius: 30px;
+    font-weight: 700;
+    box-shadow: 0 3px 12px #0000000c;
+}
+
+/* 메인 날씨 카드 */
+.main-weather {
+    background: linear-gradient(135deg, #3985e8, #66b5f5);
+    border-radius: 25px;
+    padding: 35px;
+    color: white;
+    box-shadow: 0 12px 30px #3985e830;
+    margin-bottom: 20px;
+}
+
+.main-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.temperature {
+    font-size: 76px;
+    font-weight: 800;
+    letter-spacing: -4px;
+}
+
+.weather-icon {
+    font-size: 85px;
+}
+
+.weather-status {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+.feels-like {
+    margin-top: 15px;
+    font-size: 15px;
+    opacity: 0.9;
+}
+
+.date {
+    margin-top: 25px;
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+/* 날씨 정보 카드 그리드 */
+.weather-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.info-card {
+    background: white;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 5px 18px #00000008;
+    transition: transform 0.2s;
+}
+
+.info-card:hover {
+    transform: translateY(-4px);
+}
+
+.card-icon {
+    font-size: 28px;
+    margin-bottom: 14px;
+}
+
+.card-title {
+    color: #8290a3;
+    font-size: 14px;
+    margin-bottom: 9px;
+}
+
+.card-value {
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.card-unit {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* 최고·최저 기온 영역 */
+.temperature-range {
+    background: white;
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.temperature-range h2 {
+    font-size: 17px;
+    margin-bottom: 20px;
+}
+
+.range-content {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.range-item {
+    flex: 1;
+}
+
+.range-label {
+    color: #8290a3;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.range-value {
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.high {
+    color: #ef795b;
+}
+
+.low {
+    color: #3985e8;
+}
+
+/* 데이터 안내 및 버튼 */
+.footer {
+    text-align: center;
+    color: #8290a3;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-top: 20px;
+}
+
+.refresh-button {
+    display: block;
+    margin: 20px auto 0;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 30px;
+    background: #397fe0;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.refresh-button:hover {
+    background: #2365bd;
+}
+
+/* 모바일 반응형 스타일 */
+@media (max-width: 650px) {
+    body {
+        padding: 20px 13px;
+    }
+
+    .header h1 {
+        font-size: 22px;
+    }
+
+    .main-weather {
+        padding: 25px;
+    }
+
+    .temperature {
+        font-size: 60px;
+    }
+
+    .weather-icon {
+        font-size: 65px;
+    }
+
+    .weather-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .info-card {
+        padding: 18px;
+    }
+
+    .card-value {
+        font-size: 23px;
+    }
+}
+
+@media (max-width: 360px) {
+    .weather-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- 상단 제목 및 지역 정보 -->
+    <header class="header">
+        <div>
+            <h1>🌤 서울 날씨 대시보드</h1>
+            <p>오늘의 서울 날씨 정보를 확인하세요.</p>
+        </div>
+        <div class="location">📍 서울특별시</div>
+    </header>
+
+    <!-- 현재 날씨 메인 정보 -->
+    <section class="main-weather">
+        <div class="main-top">
+            <div>
+                <div class="temperature" id="temperature">12°</div>
+                <div class="weather-status" id="weatherStatus">맑음</div>
+                <div class="feels-like">
+                    체감온도 <strong id="feelsLike">10°C</strong>
+                </div>
+            </div>
+            <div class="weather-icon" id="weatherIcon">☀️</div>
+        </div>
+        <div class="date" id="currentDate"></div>
+    </section>
+
+    <!-- 주요 날씨 정보 카드 -->
+    <section class="weather-grid">
+
+        <div class="info-card">
+            <div class="card-icon">🌡️</div>
+            <div class="card-title">현재 기온</div>
+            <div class="card-value">
+                <span id="currentTemp">12</span><span class="card-unit"> °C</span>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">💧</div>
+            <div class="card-title">습도</div>
+            <div class="card-value">
+                <span id="humidity">45</span><span class="card-unit"> %</span>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">💨</div>
+            <div class="card-title">풍속</div>
+            <div class="card-value">
+                <span id="windSpeed">2.5</span><span class="card-unit"> m/s</span>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">🌡️</div>
+            <div class="card-title">체감온도</div>
+            <div class="card-value">
+                <span id="feelsTemp">10</span><span class="card-unit"> °C</span>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">☁️</div>
+            <div class="card-title">날씨 상태</div>
+            <div class="card-value" id="condition">맑음</div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">📍</div>
+            <div class="card-title">측정 지역</div>
+            <div class="card-value">서울</div>
+        </div>
+
+    </section>
+
+    <!-- 최고 및 최저 기온 -->
+    <section class="temperature-range">
+        <h2>📊 오늘의 기온 정보</h2>
+
+        <div class="range-content">
+            <div class="range-item">
+                <div class="range-label">🔺 최고 기온</div>
+                <div class="range-value high">
+                    <span id="maxTemp">16</span>°C
+                </div>
+            </div>
+
+            <div class="range-item">
+                <div class="range-label">🔻 최저 기온</div>
+                <div class="range-value low">
+                    <span id="minTemp">7</span>°C
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 학습용 데이터 변경 버튼 -->
+    <button class="refresh-button" onclick="changeWeather()">
+        🔄 학습용 날씨 데이터 변경
+    </button>
+
+    <!-- 데이터 출처 안내 -->
+    <footer class="footer">
+        본 화면은 HTML과 JavaScript를 활용한 날씨 정보 시각화 학습용 앱입니다.<br>
+        실제 관측값이 아닌 예시 데이터를 사용하며 외부 API와 연결되어 있지 않습니다.
+    </footer>
+
+</div>
+
+<script>
+// ======================================
+// 1. 서울 날씨 학습용 예시 데이터
+// ======================================
+
+// 실제 날씨가 아닌 시연 및 학습을 위한 가상 데이터
+const weatherData = [
+    {
+        temp: 12,
+        status: "맑음",
+        icon: "☀️",
+        max: 16,
+        min: 7,
+        humidity: 45,
+        wind: 2.5,
+        feels: 10
+    },
+    {
+        temp: 8,
+        status: "구름 많음",
+        icon: "⛅",
+        max: 11,
+        min: 4,
+        humidity: 55,
+        wind: 3.2,
+        feels: 5
+    },
+    {
+        temp: 5,
+        status: "흐림",
+        icon: "☁️",
+        max: 9,
+        min: 2,
+        humidity: 70,
+        wind: 2.0,
+        feels: 3
+    },
+    {
+        temp: 3,
+        status: "비",
+        icon: "🌧️",
+        max: 7,
+        min: 1,
+        humidity: 85,
+        wind: 4.1,
+        feels: 0
+    },
+    {
+        temp: -2,
+        status: "눈",
+        icon: "❄️",
+        max: 1,
+        min: -6,
+        humidity: 80,
+        wind: 3.5,
+        feels: -6
+    }
+];
+
+// 현재 표시 중인 데이터 번호
+let currentIndex = 0;
+
+
+// ======================================
+// 2. 날짜 표시 함수
+// ======================================
+
+function displayDate() {
+    const today = new Date();
+
+    const dateText = today.toLocaleDateString("ko-KR", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "long"
+    });
+
+    document.getElementById("currentDate").textContent =
+        dateText + " · 학습용 데이터";
+}
+
+
+// ======================================
+// 3. 날씨 데이터 화면 출력 함수
+// ======================================
+
+function displayWeather(data) {
+
+    // 현재 기온과 날씨 상태
+    document.getElementById("temperature").textContent =
+        data.temp + "°";
+
+    document.getElementById("currentTemp").textContent =
+        data.temp;
+
+    document.getElementById("weatherStatus").textContent =
+        data.status;
+
+    document.getElementById("weatherIcon").textContent =
+        data.icon;
+
+    // 체감온도
+    document.getElementById("feelsLike").textContent =
+        data.feels + "°C";
+
+    document.getElementById("feelsTemp").textContent =
+        data.feels;
+
+    // 최고 및 최저 기온
+    document.getElementById("maxTemp").textContent =
+        data.max;
+
+    document.getElementById("minTemp").textContent =
+        data.min;
+
+    // 습도와 풍속
+    document.getElementById("humidity").textContent =
+        data.humidity;
+
+    document.getElementById("windSpeed").textContent =
+        data.wind;
+
+    // 날씨 상태 카드
+    document.getElementById("condition").textContent =
+        data.status;
+}
+
+
+// ======================================
+// 4. 학습용 데이터 변경 함수
+// ======================================
+
+// 버튼을 클릭할 때마다 다른 날씨 데이터 표시
+function changeWeather() {
+
+    currentIndex++;
+
+    // 마지막 데이터 다음에는 첫 번째 데이터로 돌아가기
+    if (currentIndex >= weatherData.length) {
+        currentIndex = 0;
+    }
+
+    // 선택된 데이터 화면에 출력
+    displayWeather(weatherData[currentIndex]);
+}
+
+
+// ======================================
+// 5. 앱 최초 실행
+// ======================================
+
+// 페이지가 열리면 첫 번째 날씨 데이터 표시
+displayDate();
+displayWeather(weatherData[currentIndex]);
+
+</script>
+
+</body>
+</html>

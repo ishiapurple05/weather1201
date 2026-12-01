@@ -1,0 +1,2365 @@
+
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3985e8">
+<title>전국 날씨 대시보드</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Pretendard", "Noto Sans KR", sans-serif;
+    background: #f1f6fc;
+    color: #26364b;
+    padding: 30px 16px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.header h1 {
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.header p {
+    color: #8290a3;
+    font-size: 14px;
+    margin-top: 7px;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.location-select,
+.mode-select {
+    padding: 12px 15px;
+    border: 1px solid #dce5f0;
+    border-radius: 12px;
+    background: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #26364b;
+}
+
+/* 버튼 공통 */
+.action-button {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    background: #3985e8;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.action-button:hover {
+    background: #276bc4;
+}
+
+.action-button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.secondary-button {
+    background: #eaf2fc;
+    color: #3477ca;
+}
+
+.secondary-button:hover {
+    background: #dceafd;
+}
+
+/* API 안내 */
+.api-status {
+    display: none;
+    padding: 15px 18px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.api-status.success {
+    display: block;
+    background: #e8f7ee;
+    color: #167342;
+    border: 1px solid #b8e4c9;
+}
+
+.api-status.error {
+    display: block;
+    background: #fff0f0;
+    color: #c0392b;
+    border: 1px solid #f2c2c2;
+}
+
+.api-status.loading {
+    display: block;
+    background: #eaf3ff;
+    color: #2563a9;
+    border: 1px solid #c8def8;
+}
+
+/* 현재 위치 */
+.location-section,
+.favorite-section {
+    background: white;
+    border-radius: 18px;
+    padding: 20px 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 20px #00000008;
+}
+
+.location-header,
+.favorite-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.location-header h2,
+.favorite-header h2 {
+    font-size: 17px;
+}
+
+.location-description {
+    color: #8290a3;
+    font-size: 13px;
+    margin-top: 8px;
+    line-height: 1.6;
+}
+
+.location-result {
+    color: #3985e8;
+    font-size: 13px;
+    margin-top: 10px;
+    line-height: 1.6;
+}
+
+/* 즐겨찾기 */
+.favorite-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 16px;
+}
+
+.favorite-empty {
+    color: #8290a3;
+    font-size: 13px;
+    margin-top: 14px;
+}
+
+.favorite-item {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    background: #edf4fd;
+    border-radius: 10px;
+    padding: 5px 7px 5px 12px;
+}
+
+.favorite-city {
+    border: none;
+    background: transparent;
+    color: #3477ca;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 5px;
+}
+
+.favorite-remove {
+    border: none;
+    background: transparent;
+    color: #8796a9;
+    font-size: 17px;
+    cursor: pointer;
+    padding: 3px 5px;
+}
+
+.favorite-remove:hover {
+    color: #e05252;
+}
+
+.favorite-add {
+    border: 1px solid #dce5f0;
+    background: white;
+    color: #3985e8;
+    border-radius: 10px;
+    padding: 9px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.favorite-add:hover {
+    background: #f2f7ff;
+}
+
+/* 현재 날씨 */
+.main-weather {
+    background: linear-gradient(135deg, #3985e8, #66b5f5);
+    color: white;
+    border-radius: 20px;
+    padding: 35px;
+    margin-bottom: 20px;
+}
+
+.main-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.temperature {
+    font-size: 76px;
+    font-weight: 800;
+}
+
+.weather-icon {
+    font-size: 80px;
+}
+
+.weather-status {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.feels-like {
+    margin-top: 12px;
+    font-size: 15px;
+}
+
+.date {
+    margin-top: 25px;
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+/* 상세 정보 */
+.weather-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.info-card {
+    background: white;
+    padding: 22px;
+    border-radius: 17px;
+    box-shadow: 0 5px 20px #00000008;
+}
+
+.card-icon {
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.card-title {
+    font-size: 14px;
+    color: #8290a3;
+    margin-bottom: 8px;
+}
+
+.card-value {
+    font-size: 26px;
+    font-weight: 800;
+}
+
+/* 공통 카드 */
+.temperature-range,
+.forecast-section,
+.graph-section {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 20px #00000008;
+}
+
+.temperature-range h2,
+.section-title {
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+/* 최고·최저 기온 */
+.range-content {
+    display: flex;
+    gap: 30px;
+}
+
+.range-item {
+    flex: 1;
+}
+
+.range-label {
+    color: #8290a3;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.range-value {
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.high {
+    color: #ef795b;
+}
+
+.low {
+    color: #3985e8;
+}
+
+/* 시간별 예보 */
+.forecast-scroll {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 5px 2px 15px;
+    scrollbar-width: thin;
+}
+
+.hour-card,
+.week-card {
+    flex: 0 0 110px;
+    text-align: center;
+    background: #f5f8fc;
+    border-radius: 15px;
+    padding: 17px 10px;
+}
+
+.hour-time {
+    color: #718096;
+    font-size: 13px;
+    margin-bottom: 13px;
+}
+
+.hour-icon,
+.week-icon {
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.hour-temp {
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.hour-rain,
+.week-rain {
+    color: #3985e8;
+    font-size: 12px;
+}
+
+/* 주간 예보 */
+.week-card {
+    flex-basis: 125px;
+}
+
+.week-day {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.week-temp {
+    display: flex;
+    justify-content: center;
+    gap: 9px;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.week-rain {
+    margin-top: 13px;
+}
+
+/* 그래프 */
+.graph-section {
+    overflow: hidden;
+}
+
+.graph-description {
+    color: #8290a3;
+    font-size: 13px;
+    margin-top: -10px;
+    margin-bottom: 15px;
+}
+
+.graph-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#temperatureChart {
+    width: 100%;
+    min-width: 550px;
+    height: auto;
+    display: block;
+}
+
+.graph-legend {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 12px;
+}
+
+.legend-line {
+    display: inline-block;
+    width: 20px;
+    height: 3px;
+    background: #3985e8;
+    vertical-align: middle;
+    margin-right: 6px;
+}
+
+/* 하단 */
+.footer {
+    text-align: center;
+    color: #8290a3;
+    font-size: 12px;
+    line-height: 1.9;
+    padding: 15px;
+}
+
+.footer a {
+    color: #3985e8;
+    text-decoration: none;
+}
+
+/* 반응형 */
+@media(max-width: 650px) {
+    body {
+        padding: 20px 12px;
+    }
+
+    .header h1 {
+        font-size: 22px;
+    }
+
+    .controls {
+        width: 100%;
+    }
+
+    .location-select,
+    .mode-select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .main-weather {
+        padding: 25px;
+    }
+
+    .temperature {
+        font-size: 60px;
+    }
+
+    .weather-icon {
+        font-size: 65px;
+    }
+
+    .weather-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .info-card {
+        padding: 17px;
+    }
+
+    .card-value {
+        font-size: 22px;
+    }
+
+    .temperature-range,
+    .forecast-section,
+    .graph-section {
+        padding: 20px;
+    }
+
+    .location-section,
+    .favorite-section {
+        padding: 18px;
+    }
+
+    .location-header .action-button {
+        width: 100%;
+    }
+}
+
+@media(max-width: 360px) {
+    .weather-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .temperature {
+        font-size: 50px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- STEP 01. 제목 및 지역 선택 -->
+    <header class="header">
+
+        <div>
+            <h1>🌤 전국 날씨 대시보드</h1>
+            <p>현재 날씨와 시간별·주간 예보를 확인하세요.</p>
+        </div>
+
+        <div class="controls">
+
+            <select id="citySelect" class="location-select">
+                <option value="서울">📍 서울</option>
+                <option value="부산">📍 부산</option>
+                <option value="제주">📍 제주</option>
+                <option value="대전">📍 대전</option>
+            </select>
+
+            <select id="dataMode" class="mode-select">
+                <option value="mock">학습용 모의 데이터</option>
+                <option value="api">실시간 날씨 API</option>
+            </select>
+
+        </div>
+
+    </header>
+
+
+    <!-- STEP 02. API 상태 -->
+    <div
+        id="apiStatus"
+        class="api-status"
+        role="status"
+        aria-live="polite">
+    </div>
+
+
+    <!-- STEP 03. 현재 위치 조회 -->
+    <section class="location-section">
+
+        <div class="location-header">
+
+            <div>
+                <h2>📍 내 현재 위치 날씨</h2>
+
+                <p class="location-description">
+                    브라우저의 위치 접근 권한을 허용하면
+                    현재 위치의 날씨를 조회합니다.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                id="currentLocationBtn"
+                class="action-button">
+                📍 현재 위치 조회
+            </button>
+
+        </div>
+
+        <div
+            id="locationResult"
+            class="location-result"
+            aria-live="polite">
+            아직 현재 위치를 조회하지 않았습니다.
+        </div>
+
+    </section>
+
+
+    <!-- STEP 04. 즐겨찾기 -->
+    <section class="favorite-section">
+
+        <div class="favorite-header">
+
+            <h2>⭐ 즐겨찾기 지역</h2>
+
+            <button
+                type="button"
+                id="addFavoriteBtn"
+                class="favorite-add">
+                + 현재 선택 지역 추가
+            </button>
+
+        </div>
+
+        <div
+            id="favoriteList"
+            class="favorite-list">
+        </div>
+
+        <p
+            id="favoriteEmpty"
+            class="favorite-empty">
+            즐겨찾기한 지역이 없습니다.
+        </p>
+
+    </section>
+
+
+    <!-- STEP 05. 현재 날씨 -->
+    <section class="main-weather">
+
+        <div class="main-top">
+
+            <div>
+                <div class="temperature" id="temperature">12°</div>
+
+                <div class="weather-status" id="weatherStatus">
+                    맑음
+                </div>
+
+                <div class="feels-like">
+                    체감온도
+                    <strong id="feelsLike">10°C</strong>
+                </div>
+            </div>
+
+            <div class="weather-icon" id="weatherIcon">☀️</div>
+
+        </div>
+
+        <div class="date" id="currentDate"></div>
+
+    </section>
+
+
+    <!-- STEP 06. 상세 날씨 -->
+    <section class="weather-grid">
+
+        <div class="info-card">
+            <div class="card-icon">🌡️</div>
+            <div class="card-title">현재 기온</div>
+            <div class="card-value">
+                <span id="currentTemp">12</span>°C
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">💧</div>
+            <div class="card-title">습도</div>
+            <div class="card-value">
+                <span id="humidity">45</span>%
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">💨</div>
+            <div class="card-title">풍속</div>
+            <div class="card-value">
+                <span id="windSpeed">2.5</span>
+                <small>m/s</small>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">🌡️</div>
+            <div class="card-title">체감온도</div>
+            <div class="card-value">
+                <span id="feelsTemp">10</span>°C
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">☁️</div>
+            <div class="card-title">날씨 상태</div>
+            <div class="card-value" id="condition">맑음</div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">📍</div>
+            <div class="card-title">선택 지역</div>
+            <div class="card-value" id="cityName">서울</div>
+        </div>
+
+    </section>
+
+
+    <!-- STEP 07. 최고·최저 기온 -->
+    <section class="temperature-range">
+
+        <h2>📊 오늘의 기온 정보</h2>
+
+        <div class="range-content">
+
+            <div class="range-item">
+                <div class="range-label">🔺 최고 기온</div>
+                <div class="range-value high">
+                    <span id="maxTemp">16</span>°C
+                </div>
+            </div>
+
+            <div class="range-item">
+                <div class="range-label">🔻 최저 기온</div>
+                <div class="range-value low">
+                    <span id="minTemp">7</span>°C
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- STEP 08. 24시간 예보 -->
+    <section class="forecast-section">
+
+        <h2 class="section-title">
+            🕒 24시간 기온 및 강수확률
+        </h2>
+
+        <div class="forecast-scroll" id="hourlyForecast"></div>
+
+    </section>
+
+
+    <!-- STEP 09. 7일 예보 -->
+    <section class="forecast-section">
+
+        <h2 class="section-title">
+            📅 7일간 날씨 예보
+        </h2>
+
+        <div class="forecast-scroll" id="weeklyForecast"></div>
+
+    </section>
+
+
+    <!-- STEP 10. 기온 그래프 -->
+    <section class="graph-section">
+
+        <h2 class="section-title">
+            📈 24시간 기온 변화 그래프
+        </h2>
+
+        <p class="graph-description">
+            시간대별 기온 변화를 SVG 선 그래프로 확인하세요.
+        </p>
+
+        <div class="graph-container">
+
+            <svg
+                id="temperatureChart"
+                viewBox="0 0 900 280"
+                xmlns="http://www.w3.org/2000/svg"
+                role="img"
+                aria-label="24시간 기온 변화 그래프">
+            </svg>
+
+        </div>
+
+        <div class="graph-legend">
+            <span>
+                <i class="legend-line"></i>
+                시간별 기온(°C)
+            </span>
+        </div>
+
+    </section>
+
+
+    <!-- STEP 11. 출처 -->
+    <footer class="footer">
+
+        HTML, CSS, JavaScript 및 SVG를 활용한 학습용 프로젝트입니다.
+
+        <br>
+
+        모의 데이터는 실제 관측값이 아닌 예시 데이터입니다.
+
+        <br>
+
+        실제 날씨 데이터:
+        <a
+            href="https://open-meteo.com/"
+            target="_blank"
+            rel="noopener noreferrer">
+            Open-Meteo
+        </a>
+
+        <br>
+
+        즐겨찾기는 현재 브라우저의 localStorage에 저장됩니다.
+
+    </footer>
+
+</div>
+
+
+<script>
+
+/* =========================================
+   STEP 12. 지역 좌표
+========================================= */
+
+const cityCoordinates = {
+
+    서울: {
+        latitude: 37.5665,
+        longitude: 126.9780
+    },
+
+    부산: {
+        latitude: 35.1796,
+        longitude: 129.0756
+    },
+
+    제주: {
+        latitude: 33.4996,
+        longitude: 126.5312
+    },
+
+    대전: {
+        latitude: 36.3504,
+        longitude: 127.3845
+    }
+
+};
+
+
+/* =========================================
+   STEP 13. 모의 데이터
+========================================= */
+
+const hourlyOffsets = [
+    0, -1, -2, -3, -3, -2,
+    -1, 0, 1, 2, 3, 4,
+    5, 5, 4, 3, 2, 1,
+    0, -1, -2, -2, -3, -3
+];
+
+const weatherData = [
+
+    {
+        city: "서울",
+        temp: 12,
+        status: "맑음",
+        icon: "☀️",
+        max: 16,
+        min: 7,
+        humidity: 45,
+        wind: 2.5,
+        feels: 10,
+
+        hourlyRain: Array(24).fill(0),
+
+        weekly: [
+            {day:"오늘",max:16,min:7,rain:0,icon:"☀️"},
+            {day:"내일",max:17,min:8,rain:10,icon:"🌤️"},
+            {day:"수요일",max:15,min:6,rain:20,icon:"⛅"},
+            {day:"목요일",max:13,min:5,rain:30,icon:"☁️"},
+            {day:"금요일",max:14,min:6,rain:10,icon:"🌤️"},
+            {day:"토요일",max:18,min:9,rain:0,icon:"☀️"},
+            {day:"일요일",max:17,min:8,rain:10,icon:"🌤️"}
+        ]
+    },
+
+    {
+        city: "부산",
+        temp: 16,
+        status: "구름 많음",
+        icon: "⛅",
+        max: 19,
+        min: 12,
+        humidity: 60,
+        wind: 3.2,
+        feels: 15,
+
+        hourlyRain: Array(24).fill(10),
+
+        weekly: [
+            {day:"오늘",max:19,min:12,rain:20,icon:"⛅"},
+            {day:"내일",max:20,min:13,rain:10,icon:"🌤️"},
+            {day:"수요일",max:18,min:12,rain:30,icon:"🌧️"},
+            {day:"목요일",max:17,min:11,rain:40,icon:"☁️"},
+            {day:"금요일",max:19,min:12,rain:10,icon:"🌤️"},
+            {day:"토요일",max:21,min:14,rain:0,icon:"☀️"},
+            {day:"일요일",max:20,min:13,rain:10,icon:"⛅"}
+        ]
+    },
+
+    {
+        city: "제주",
+        temp: 18,
+        status: "비",
+        icon: "🌧️",
+        max: 21,
+        min: 15,
+        humidity: 85,
+        wind: 5.1,
+        feels: 17,
+
+        hourlyRain: Array(24).fill(70),
+
+        weekly: [
+            {day:"오늘",max:21,min:15,rain:80,icon:"🌧️"},
+            {day:"내일",max:22,min:16,rain:60,icon:"🌧️"},
+            {day:"수요일",max:20,min:15,rain:40,icon:"⛅"},
+            {day:"목요일",max:19,min:14,rain:20,icon:"🌤️"},
+            {day:"금요일",max:21,min:15,rain:30,icon:"⛅"},
+            {day:"토요일",max:23,min:17,rain:10,icon:"☀️"},
+            {day:"일요일",max:22,min:16,rain:20,icon:"🌤️"}
+        ]
+    },
+
+    {
+        city: "대전",
+        temp: 10,
+        status: "흐림",
+        icon: "☁️",
+        max: 14,
+        min: 6,
+        humidity: 55,
+        wind: 2.0,
+        feels: 8,
+
+        hourlyRain: Array(24).fill(10),
+
+        weekly: [
+            {day:"오늘",max:14,min:6,rain:20,icon:"☁️"},
+            {day:"내일",max:15,min:7,rain:10,icon:"🌤️"},
+            {day:"수요일",max:13,min:5,rain:30,icon:"⛅"},
+            {day:"목요일",max:12,min:4,rain:40,icon:"🌧️"},
+            {day:"금요일",max:14,min:6,rain:10,icon:"🌤️"},
+            {day:"토요일",max:17,min:8,rain:0,icon:"☀️"},
+            {day:"일요일",max:16,min:7,rain:10,icon:"🌤️"}
+        ]
+    }
+
+];
+
+
+/* =========================================
+   STEP 14. HTML 요소 연결
+========================================= */
+
+const citySelect =
+    document.getElementById("citySelect");
+
+const dataMode =
+    document.getElementById("dataMode");
+
+const apiStatus =
+    document.getElementById("apiStatus");
+
+const currentLocationBtn =
+    document.getElementById("currentLocationBtn");
+
+const locationResult =
+    document.getElementById("locationResult");
+
+const addFavoriteBtn =
+    document.getElementById("addFavoriteBtn");
+
+const favoriteList =
+    document.getElementById("favoriteList");
+
+const favoriteEmpty =
+    document.getElementById("favoriteEmpty");
+
+
+let requestNumber = 0;
+let currentController = null;
+
+
+/* =========================================
+   STEP 15. API 상태 안내
+========================================= */
+
+function showApiStatus(type, message) {
+
+    apiStatus.className = "api-status " + type;
+    apiStatus.textContent = message;
+
+}
+
+
+/* =========================================
+   STEP 16. 날씨 코드 변환
+========================================= */
+
+function getWeatherInfo(code, isDay = 1) {
+
+    const weatherMap = {
+
+        0: ["맑음", isDay ? "☀️" : "🌙"],
+        1: ["대체로 맑음", isDay ? "🌤️" : "🌙"],
+        2: ["구름 조금", "⛅"],
+        3: ["흐림", "☁️"],
+
+        45: ["안개", "🌫️"],
+        48: ["서리 안개", "🌫️"],
+
+        51: ["약한 이슬비", "🌦️"],
+        53: ["이슬비", "🌧️"],
+        55: ["강한 이슬비", "🌧️"],
+
+        56: ["어는 이슬비", "🌧️"],
+        57: ["강한 어는 이슬비", "🌧️"],
+
+        61: ["약한 비", "🌦️"],
+        63: ["비", "🌧️"],
+        65: ["강한 비", "🌧️"],
+
+        66: ["어는 비", "🌧️"],
+        67: ["강한 어는 비", "🌧️"],
+
+        71: ["약한 눈", "🌨️"],
+        73: ["눈", "❄️"],
+        75: ["강한 눈", "❄️"],
+        77: ["싸락눈", "❄️"],
+
+        80: ["약한 소나기", "🌦️"],
+        81: ["소나기", "🌧️"],
+        82: ["강한 소나기", "⛈️"],
+
+        85: ["약한 눈 소나기", "🌨️"],
+        86: ["강한 눈 소나기", "❄️"],
+
+        95: ["뇌우", "⛈️"],
+        96: ["우박을 동반한 뇌우", "⛈️"],
+        99: ["강한 우박 뇌우", "⛈️"]
+
+    };
+
+    return weatherMap[code] || ["날씨 정보 없음", "🌡️"];
+
+}
+
+
+/* =========================================
+   STEP 17. 날짜 표시
+========================================= */
+
+function displayDate() {
+
+    const today = new Date();
+
+    document.getElementById("currentDate").textContent =
+        today.toLocaleDateString("ko-KR", {
+            timeZone: "Asia/Seoul",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            weekday: "long"
+        });
+
+}
+
+
+/* =========================================
+   STEP 18. 현재 날씨 출력
+========================================= */
+
+function displayWeather(data) {
+
+    document.getElementById("temperature").textContent =
+        data.temp + "°";
+
+    document.getElementById("currentTemp").textContent =
+        data.temp;
+
+    document.getElementById("weatherStatus").textContent =
+        data.status;
+
+    document.getElementById("weatherIcon").textContent =
+        data.icon;
+
+    document.getElementById("feelsLike").textContent =
+        data.feels + "°C";
+
+    document.getElementById("feelsTemp").textContent =
+        data.feels;
+
+    document.getElementById("maxTemp").textContent =
+        data.max;
+
+    document.getElementById("minTemp").textContent =
+        data.min;
+
+    document.getElementById("humidity").textContent =
+        data.humidity;
+
+    document.getElementById("windSpeed").textContent =
+        data.wind;
+
+    document.getElementById("condition").textContent =
+        data.status;
+
+    document.getElementById("cityName").textContent =
+        data.city;
+
+}
+
+
+/* =========================================
+   STEP 19. 시간별 예보 데이터
+========================================= */
+
+function makeHourlyData(data) {
+
+    if (data.hourly) {
+        return data.hourly;
+    }
+
+    const currentHour = new Date().getHours();
+
+    return hourlyOffsets.map((offset, index) => {
+
+        const hour = (currentHour + index) % 24;
+        const rain = data.hourlyRain[index];
+
+        return {
+
+            time: String(hour).padStart(2, "0") + ":00",
+
+            temp: data.temp + offset,
+
+            rain: rain,
+
+            icon: rain >= 50 ? "🌧️" : data.icon
+
+        };
+
+    });
+
+}
+
+
+/* =========================================
+   STEP 20. 시간별 예보 출력
+========================================= */
+
+function displayHourlyForecast(data) {
+
+    const hourlyData = makeHourlyData(data);
+
+    const container =
+        document.getElementById("hourlyForecast");
+
+    container.innerHTML = hourlyData.map(item => `
+
+        <div class="hour-card">
+
+            <div class="hour-time">${item.time}</div>
+
+            <div class="hour-icon">${item.icon}</div>
+
+            <div class="hour-temp">${item.temp}°</div>
+
+            <div class="hour-rain">
+                💧 ${item.rain ?? "-"}%
+            </div>
+
+        </div>
+
+    `).join("");
+
+}
+
+
+/* =========================================
+   STEP 21. 주간 예보 출력
+========================================= */
+
+function displayWeeklyForecast(data) {
+
+    const container =
+        document.getElementById("weeklyForecast");
+
+    container.innerHTML = data.weekly.map(item => `
+
+        <div class="week-card">
+
+            <div class="week-day">${item.day}</div>
+
+            <div class="week-icon">${item.icon}</div>
+
+            <div class="week-temp">
+
+                <span class="week-high">
+                    ${item.max}°
+                </span>
+
+                <span class="week-low">
+                    ${item.min}°
+                </span>
+
+            </div>
+
+            <div class="week-rain">
+                💧 ${item.rain ?? "-"}%
+            </div>
+
+        </div>
+
+    `).join("");
+
+}
+
+
+/* =========================================
+   STEP 22. SVG 그래프
+========================================= */
+
+function displayTemperatureChart(data) {
+
+    const hourlyData = makeHourlyData(data);
+
+    const svg =
+        document.getElementById("temperatureChart");
+
+    const width = 900;
+    const height = 280;
+
+    const left = 45;
+    const right = 25;
+    const top = 35;
+    const bottom = 45;
+
+    const chartWidth = width - left - right;
+    const chartHeight = height - top - bottom;
+
+    const values = hourlyData.map(item => item.temp);
+
+    const minValue = Math.min(...values) - 2;
+    const maxValue = Math.max(...values) + 2;
+
+    const points = hourlyData.map((item, index) => {
+
+        const x =
+            left + (chartWidth / 23) * index;
+
+        const y =
+            top +
+            ((maxValue - item.temp) /
+            (maxValue - minValue)) * chartHeight;
+
+        return {
+            x,
+            y,
+            temp: item.temp,
+            time: item.time
+        };
+
+    });
+
+    const polylinePoints = points.map(point =>
+        `${point.x},${point.y}`
+    ).join(" ");
+
+    let content = "";
+
+    for (let i = 0; i <= 4; i++) {
+
+        const y =
+            top + (chartHeight / 4) * i;
+
+        const value = Math.round(
+            maxValue - ((maxValue - minValue) / 4) * i
+        );
+
+        content += `
+
+            <line
+                x1="${left}"
+                y1="${y}"
+                x2="${width-right}"
+                y2="${y}"
+                stroke="#e7edf5"
+                stroke-width="1"
+                stroke-dasharray="4 4"
+            />
+
+            <text
+                x="8"
+                y="${y+4}"
+                font-size="12"
+                fill="#8290a3"
+            >${value}°</text>
+
+        `;
+
+    }
+
+    const areaPoints =
+        `${points[0].x},${height-bottom} ` +
+        polylinePoints +
+        ` ${points[points.length-1].x},${height-bottom}`;
+
+    content += `
+
+        <polygon
+            points="${areaPoints}"
+            fill="#3985e8"
+            opacity="0.10"
+        />
+
+        <polyline
+            points="${polylinePoints}"
+            fill="none"
+            stroke="#3985e8"
+            stroke-width="4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        />
+
+    `;
+
+    points.forEach((point, index) => {
+
+        if (index % 3 === 0 || index === 23) {
+
+            content += `
+
+                <circle
+                    cx="${point.x}"
+                    cy="${point.y}"
+                    r="5"
+                    fill="#ffffff"
+                    stroke="#3985e8"
+                    stroke-width="3"
+                />
+
+                <text
+                    x="${point.x}"
+                    y="${point.y-12}"
+                    text-anchor="middle"
+                    font-size="13"
+                    font-weight="bold"
+                    fill="#3985e8"
+                >${point.temp}°</text>
+
+                <text
+                    x="${point.x}"
+                    y="${height-15}"
+                    text-anchor="middle"
+                    font-size="12"
+                    fill="#8290a3"
+                >${point.time}</text>
+
+            `;
+
+        }
+
+    });
+
+    svg.innerHTML = content;
+
+}
+
+
+/* =========================================
+   STEP 23. 전체 화면 업데이트
+========================================= */
+
+function updateDashboard(data) {
+
+    displayWeather(data);
+
+    displayHourlyForecast(data);
+
+    displayWeeklyForecast(data);
+
+    displayTemperatureChart(data);
+
+}
+
+
+/* =========================================
+   STEP 24. 모의 데이터 불러오기
+========================================= */
+
+function loadMockWeather(city) {
+
+    const data = weatherData.find(item =>
+        item.city === city
+    );
+
+    if (!data) {
+
+        showApiStatus(
+            "error",
+            "해당 지역의 모의 데이터를 찾을 수 없습니다."
+        );
+
+        return;
+
+    }
+
+    updateDashboard(data);
+
+    showApiStatus(
+        "success",
+        `✓ ${city} 학습용 모의 데이터를 표시하고 있습니다.`
+    );
+
+}
+
+
+/* =========================================
+   STEP 25. API 데이터 변환
+========================================= */
+
+function convertApiData(city, data) {
+
+    const current = data.current;
+    const hourly = data.hourly;
+    const daily = data.daily;
+
+    const currentValues = [
+        current.temperature_2m,
+        current.relative_humidity_2m,
+        current.apparent_temperature,
+        current.wind_speed_10m,
+        current.weather_code
+    ];
+
+    if (!currentValues.every(Number.isFinite)) {
+
+        throw new Error(
+            "현재 날씨 데이터가 누락되었거나 올바르지 않습니다."
+        );
+
+    }
+
+    const currentWeather = getWeatherInfo(
+        current.weather_code,
+        current.is_day
+    );
+
+    const currentTime = Date.parse(current.time);
+
+    const startIndex = hourly.time.findIndex(time =>
+        Date.parse(time) >= currentTime
+    );
+
+    if (startIndex < 0) {
+
+        throw new Error(
+            "현재 시각 이후의 시간별 예보를 찾을 수 없습니다."
+        );
+
+    }
+
+    const hourlyData = [];
+
+    for (
+        let i = startIndex;
+        i < Math.min(startIndex + 24, hourly.time.length);
+        i++
+    ) {
+
+        const temp = hourly.temperature_2m[i];
+        const rain = hourly.precipitation_probability[i];
+        const code = hourly.weather_code[i];
+
+        if (
+            !Number.isFinite(temp) ||
+            !Number.isFinite(code)
+        ) {
+
+            throw new Error(
+                "시간별 예보 데이터에 오류가 있습니다."
+            );
+
+        }
+
+        const weather = getWeatherInfo(code);
+
+        hourlyData.push({
+
+            time: hourly.time[i].slice(11, 16),
+
+            temp: Math.round(temp),
+
+            rain: Number.isFinite(rain)
+                ? Math.round(rain)
+                : null,
+
+            icon: weather[1]
+
+        });
+
+    }
+
+    if (hourlyData.length !== 24) {
+
+        throw new Error(
+            "24시간 예보 데이터가 충분하지 않습니다."
+        );
+
+    }
+
+    const weeklyData = daily.time.map((date, index) => {
+
+        const max = daily.temperature_2m_max[index];
+        const min = daily.temperature_2m_min[index];
+        const rain = daily.precipitation_probability_max[index];
+        const code = daily.weather_code[index];
+
+        if (
+            !Number.isFinite(max) ||
+            !Number.isFinite(min) ||
+            !Number.isFinite(code)
+        ) {
+
+            throw new Error(
+                `일별 예보 데이터 오류: ${date}`
+            );
+
+        }
+
+        const weather = getWeatherInfo(code);
+
+        const dateObject = new Date(date + "T12:00:00");
+
+        const dayName = dateObject.toLocaleDateString(
+            "ko-KR",
+            {
+                weekday: "short",
+                timeZone: "Asia/Seoul"
+            }
+        );
+
+        return {
+
+            day: index === 0 ? "오늘" : dayName,
+
+            max: Math.round(max),
+
+            min: Math.round(min),
+
+            rain: Number.isFinite(rain)
+                ? Math.round(rain)
+                : null,
+
+            icon: weather[1]
+
+        };
+
+    });
+
+    if (weeklyData.length !== 7) {
+
+        throw new Error(
+            "7일 예보 데이터가 충분하지 않습니다."
+        );
+
+    }
+
+    return {
+
+        city: city,
+
+        temp: Math.round(current.temperature_2m),
+
+        status: currentWeather[0],
+
+        icon: currentWeather[1],
+
+        max: weeklyData[0].max,
+
+        min: weeklyData[0].min,
+
+        humidity: Math.round(current.relative_humidity_2m),
+
+        wind: Number(current.wind_speed_10m.toFixed(1)),
+
+        feels: Math.round(current.apparent_temperature),
+
+        hourly: hourlyData,
+
+        weekly: weeklyData
+
+    };
+
+}
+
+
+/* =========================================
+   STEP 26. 공통 API 요청
+========================================= */
+
+async function fetchWeatherAtCoordinates(
+    latitude,
+    longitude,
+    cityLabel,
+    thisRequest
+) {
+
+    if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude)
+    ) {
+
+        showApiStatus(
+            "error",
+            "올바르지 않은 위치 좌표입니다."
+        );
+
+        return;
+
+    }
+
+    if (currentController) {
+        currentController.abort();
+    }
+
+    currentController = new AbortController();
+
+    const signal = currentController.signal;
+
+    showApiStatus(
+        "loading",
+        `${cityLabel} 날씨 정보를 가져오는 중입니다...`
+    );
+
+    const params = new URLSearchParams({
+
+        latitude: latitude,
+
+        longitude: longitude,
+
+        current:
+            "temperature_2m," +
+            "relative_humidity_2m," +
+            "apparent_temperature," +
+            "weather_code," +
+            "wind_speed_10m," +
+            "is_day",
+
+        hourly:
+            "temperature_2m," +
+            "precipitation_probability," +
+            "weather_code",
+
+        daily:
+            "weather_code," +
+            "temperature_2m_max," +
+            "temperature_2m_min," +
+            "precipitation_probability_max",
+
+        timezone: "Asia/Seoul",
+
+        temperature_unit: "celsius",
+
+        wind_speed_unit: "ms",
+
+        forecast_days: "7",
+
+        forecast_hours: "48"
+
+    });
+
+    const apiUrl =
+        "https://api.open-meteo.com/v1/forecast?" +
+        params.toString();
+
+    try {
+
+        const response = await fetch(apiUrl, {
+            signal
+        });
+
+        if (!response.ok) {
+
+            throw new Error(
+                `HTTP ${response.status}: ${response.statusText}`
+            );
+
+        }
+
+        const result = await response.json();
+
+        if (result.error) {
+
+            throw new Error(
+                result.reason || "Open-Meteo API 요청 오류"
+            );
+
+        }
+
+        if (
+            !result.current ||
+            !result.hourly ||
+            !result.daily
+        ) {
+
+            throw new Error(
+                "API 응답에 필요한 날씨 데이터가 없습니다."
+            );
+
+        }
+
+        const requiredHourly = [
+            "time",
+            "temperature_2m",
+            "precipitation_probability",
+            "weather_code"
+        ];
+
+        const requiredDaily = [
+            "time",
+            "temperature_2m_max",
+            "temperature_2m_min",
+            "precipitation_probability_max",
+            "weather_code"
+        ];
+
+        for (const key of requiredHourly) {
+
+            if (!Array.isArray(result.hourly[key])) {
+
+                throw new Error(
+                    `시간별 데이터 누락: ${key}`
+                );
+
+            }
+
+        }
+
+        for (const key of requiredDaily) {
+
+            if (!Array.isArray(result.daily[key])) {
+
+                throw new Error(
+                    `일별 데이터 누락: ${key}`
+                );
+
+            }
+
+        }
+
+        const convertedData =
+            convertApiData(cityLabel, result);
+
+        if (thisRequest !== requestNumber) {
+            return;
+        }
+
+        updateDashboard(convertedData);
+
+        showApiStatus(
+            "success",
+            `✓ ${cityLabel} 날씨 조회 성공 | ` +
+            `기준 시각: ${result.current.time.replace("T", " ")}`
+        );
+
+    } catch (error) {
+
+        if (error.name === "AbortError") {
+            return;
+        }
+
+        if (thisRequest !== requestNumber) {
+            return;
+        }
+
+        console.error("날씨 API 오류:", error);
+
+        const message =
+            error instanceof TypeError
+                ? "네트워크 연결 또는 API 서버 접근에 실패했습니다."
+                : error.message;
+
+        showApiStatus(
+            "error",
+            `⚠ 날씨 조회 실패: ${message}`
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   STEP 27. 지역 날씨 API 호출
+========================================= */
+
+function fetchWeather(city, thisRequest) {
+
+    const coordinates = cityCoordinates[city];
+
+    if (!coordinates) {
+
+        showApiStatus(
+            "error",
+            "등록되지 않은 지역입니다."
+        );
+
+        return;
+
+    }
+
+    return fetchWeatherAtCoordinates(
+        coordinates.latitude,
+        coordinates.longitude,
+        city,
+        thisRequest
+    );
+
+}
+
+
+/* =========================================
+   STEP 28. 지역 및 모드 변경
+========================================= */
+
+function startNewRequest() {
+
+    requestNumber++;
+
+    if (currentController) {
+
+        currentController.abort();
+        currentController = null;
+
+    }
+
+    return requestNumber;
+
+}
+
+
+async function loadSelectedWeather() {
+
+    const city = citySelect.value;
+    const mode = dataMode.value;
+
+    const thisRequest = startNewRequest();
+
+    if (mode === "mock") {
+
+        loadMockWeather(city);
+
+    } else {
+
+        await fetchWeather(city, thisRequest);
+
+    }
+
+}
+
+
+/* =========================================
+   STEP 29. 현재 위치 권한 확인
+========================================= */
+
+async function checkLocationPermission() {
+
+    if (!navigator.geolocation) {
+
+        throw new Error(
+            "이 브라우저는 위치 정보를 지원하지 않습니다."
+        );
+
+    }
+
+    // Permissions API 지원 브라우저에서는 권한 상태 확인
+    if (navigator.permissions &&
+        navigator.permissions.query) {
+
+        try {
+
+            const permission =
+                await navigator.permissions.query({
+                    name: "geolocation"
+                });
+
+            if (permission.state === "denied") {
+
+                throw new Error(
+                    "위치 권한이 차단되어 있습니다. " +
+                    "브라우저 사이트 설정에서 위치 접근을 허용해 주세요."
+                );
+
+            }
+
+            return permission.state;
+
+        } catch (error) {
+
+            if (error.message.includes("위치 권한")) {
+                throw error;
+            }
+
+            // Permissions API를 지원하지 않으면
+            // 실제 위치 요청 단계에서 권한을 확인
+            return "unknown";
+
+        }
+
+    }
+
+    return "unknown";
+
+}
+
+
+/* =========================================
+   STEP 30. 현재 위치 가져오기
+========================================= */
+
+function getCurrentPosition() {
+
+    return new Promise((resolve, reject) => {
+
+        navigator.geolocation.getCurrentPosition(
+
+            position => {
+                resolve(position);
+            },
+
+            error => {
+
+                let message = "";
+
+                switch (error.code) {
+
+                    case error.PERMISSION_DENIED:
+
+                        message =
+                            "위치 접근 권한이 거부되었습니다. " +
+                            "브라우저 설정에서 위치 권한을 허용해 주세요.";
+
+                        break;
+
+                    case error.POSITION_UNAVAILABLE:
+
+                        message =
+                            "현재 위치를 확인할 수 없습니다. " +
+                            "기기의 위치 서비스 상태를 확인해 주세요.";
+
+                        break;
+
+                    case error.TIMEOUT:
+
+                        message =
+                            "위치 조회 시간이 초과되었습니다. 다시 시도해 주세요.";
+
+                        break;
+
+                    default:
+
+                        message =
+                            "알 수 없는 위치 조회 오류가 발생했습니다.";
+
+                }
+
+                reject(new Error(message));
+
+            },
+
+            {
+
+                enableHighAccuracy: true,
+
+                timeout: 15000,
+
+                maximumAge: 60000
+
+            }
+
+        );
+
+    });
+
+}
+
+
+/* =========================================
+   STEP 31. 현재 위치 날씨 조회
+========================================= */
+
+async function loadCurrentLocationWeather() {
+
+    const thisRequest = startNewRequest();
+
+    currentLocationBtn.disabled = true;
+
+    currentLocationBtn.textContent = "위치 확인 중...";
+
+    locationResult.textContent =
+        "브라우저의 위치 접근 권한을 확인하고 있습니다.";
+
+    try {
+
+        // HTTPS 또는 localhost 환경 확인
+        if (!window.isSecureContext) {
+
+            throw new Error(
+                "현재 위치 기능은 HTTPS 또는 localhost 환경에서 실행해야 합니다."
+            );
+
+        }
+
+        // 위치 권한 확인
+        const permissionState =
+            await checkLocationPermission();
+
+        if (thisRequest !== requestNumber) {
+            return;
+        }
+
+        locationResult.textContent =
+            permissionState === "granted"
+                ? "위치 권한이 확인되었습니다. 좌표를 가져오는 중입니다."
+                : "브라우저에 위치 접근을 요청하고 있습니다.";
+
+        // 실제 위치 좌표 가져오기
+        const position = await getCurrentPosition();
+
+        if (thisRequest !== requestNumber) {
+            return;
+        }
+
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        const accuracy = Math.round(position.coords.accuracy);
+
+        // 현재 위치 조회는 실제 API 모드로 전환
+        dataMode.value = "api";
+
+        locationResult.textContent =
+            `위치 확인 완료 | 위도 ${latitude.toFixed(4)}, ` +
+            `경도 ${longitude.toFixed(4)} | ` +
+            `위치 정확도 약 ${accuracy}m`;
+
+        // 현재 위치 좌표로 날씨 조회
+        await fetchWeatherAtCoordinates(
+            latitude,
+            longitude,
+            "현재 위치",
+            thisRequest
+        );
+
+    } catch (error) {
+
+        if (thisRequest !== requestNumber) {
+            return;
+        }
+
+        console.error("현재 위치 조회 오류:", error);
+
+        locationResult.textContent =
+            "위치 조회 실패: " + error.message;
+
+        showApiStatus(
+            "error",
+            "⚠ 현재 위치 조회 실패: " + error.message
+        );
+
+    } finally {
+
+        if (thisRequest === requestNumber) {
+
+            currentLocationBtn.disabled = false;
+
+            currentLocationBtn.textContent =
+                "📍 현재 위치 조회";
+
+        }
+
+    }
+
+}
+
+
+/* =========================================
+   STEP 32. 즐겨찾기 localStorage 관리
+========================================= */
+
+const FAVORITE_STORAGE_KEY =
+    "weatherDashboardFavorites";
+
+
+// 저장된 즐겨찾기 불러오기
+function loadFavorites() {
+
+    try {
+
+        const saved =
+            localStorage.getItem(FAVORITE_STORAGE_KEY);
+
+        if (!saved) {
+            return [];
+        }
+
+        const parsed = JSON.parse(saved);
+
+        if (!Array.isArray(parsed)) {
+            return [];
+        }
+
+        // 등록된 지역만 허용하고 중복 제거
+        return [...new Set(
+            parsed.filter(city =>
+                Object.prototype.hasOwnProperty.call(
+                    cityCoordinates,
+                    city
+                )
+            )
+        )];
+
+    } catch (error) {
+
+        console.error(
+            "즐겨찾기 불러오기 오류:",
+            error
+        );
+
+        return [];
+
+    }
+
+}
+
+
+// 즐겨찾기 저장하기
+function saveFavorites() {
+
+    try {
+
+        localStorage.setItem(
+            FAVORITE_STORAGE_KEY,
+            JSON.stringify(favorites)
+        );
+
+    } catch (error) {
+
+        console.error(
+            "즐겨찾기 저장 오류:",
+            error
+        );
+
+        showApiStatus(
+            "error",
+            "즐겨찾기를 저장하지 못했습니다. 브라우저 저장 공간 설정을 확인해 주세요."
+        );
+
+    }
+
+}
+
+
+// 즐겨찾기 상태
+let favorites = loadFavorites();
+
+
+/* =========================================
+   STEP 33. 즐겨찾기 화면 출력
+========================================= */
+
+function renderFavorites() {
+
+    favoriteList.innerHTML = "";
+
+    favoriteEmpty.style.display =
+        favorites.length === 0 ? "block" : "none";
+
+    favorites.forEach(city => {
+
+        const item = document.createElement("div");
+
+        item.className = "favorite-item";
+
+        const cityButton = document.createElement("button");
+
+        cityButton.type = "button";
+        cityButton.className = "favorite-city";
+        cityButton.textContent = "📍 " + city;
+
+        cityButton.addEventListener("click", () => {
+
+            citySelect.value = city;
+
+            loadSelectedWeather();
+
+        });
+
+        const removeButton = document.createElement("button");
+
+        removeButton.type = "button";
+        removeButton.className = "favorite-remove";
+        removeButton.textContent = "×";
+        removeButton.setAttribute(
+            "aria-label",
+            city + " 즐겨찾기 삭제"
+        );
+
+        removeButton.addEventListener("click", () => {
+
+            removeFavorite(city);
+
+        });
+
+        item.appendChild(cityButton);
+        item.appendChild(removeButton);
+
+        favoriteList.appendChild(item);
+
+    });
+
+}
+
+
+/* =========================================
+   STEP 34. 즐겨찾기 추가
+========================================= */
+
+function addFavorite(city) {
+
+    if (!cityCoordinates[city]) {
+        return;
+    }
+
+    if (favorites.includes(city)) {
+
+        showApiStatus(
+            "success",
+            `${city}은(는) 이미 즐겨찾기에 등록되어 있습니다.`
+        );
+
+        return;
+
+    }
+
+    favorites.push(city);
+
+    saveFavorites();
+
+    renderFavorites();
+
+    showApiStatus(
+        "success",
+        `⭐ ${city} 지역을 즐겨찾기에 추가했습니다.`
+    );
+
+}
+
+
+/* =========================================
+   STEP 35. 즐겨찾기 삭제
+========================================= */
+
+function removeFavorite(city) {
+
+    favorites = favorites.filter(item =>
+        item !== city
+    );
+
+    saveFavorites();
+
+    renderFavorites();
+
+    showApiStatus(
+        "success",
+        `${city} 지역을 즐겨찾기에서 삭제했습니다.`
+    );
+
+}
+
+
+/* =========================================
+   STEP 36. 이벤트 등록
+========================================= */
+
+// 지역 변경
+citySelect.addEventListener(
+    "change",
+    loadSelectedWeather
+);
+
+
+// 데이터 모드 변경
+dataMode.addEventListener(
+    "change",
+    loadSelectedWeather
+);
+
+
+// 현재 위치 조회
+currentLocationBtn.addEventListener(
+    "click",
+    loadCurrentLocationWeather
+);
+
+
+// 현재 선택 지역 즐겨찾기 추가
+addFavoriteBtn.addEventListener("click", () => {
+
+    addFavorite(citySelect.value);
+
+});
+
+
+/* =========================================
+   STEP 37. 최초 실행
+========================================= */
+
+// 날짜 표시
+displayDate();
+
+// 즐겨찾기 화면 표시
+renderFavorites();
+
+// 초기 선택 지역
+citySelect.value = "서울";
+
+// 초기 데이터 모드
+dataMode.value = "mock";
+
+// 서울 모의 데이터로 시작
+loadSelectedWeather();
+
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,536 @@
+
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전국 주요 도시 날씨 대시보드</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+    background: linear-gradient(135deg, #dceeff, #eef5ff);
+    color: #26364b;
+    min-height: 100vh;
+    padding: 30px 16px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+/* 상단 제목과 지역 선택 메뉴 */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.header p {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 7px;
+}
+
+.location-select {
+    background: white;
+    border: 1px solid #dce5f0;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #26364b;
+    cursor: pointer;
+    outline: none;
+}
+
+/* 메인 날씨 카드 */
+.main-weather {
+    background: linear-gradient(135deg, #3985e8, #66b5f5);
+    border-radius: 25px;
+    padding: 35px;
+    color: white;
+    box-shadow: 0 12px 30px #3985e830;
+    margin-bottom: 20px;
+    transition: background 0.3s;
+}
+
+.main-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.temperature {
+    font-size: 76px;
+    font-weight: 800;
+    letter-spacing: -4px;
+}
+
+.weather-icon {
+    font-size: 85px;
+}
+
+.weather-status {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+.feels-like {
+    margin-top: 15px;
+    font-size: 15px;
+    opacity: 0.9;
+}
+
+.date {
+    margin-top: 25px;
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+/* 날씨 정보 카드 */
+.weather-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.info-card {
+    background: white;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 5px 18px #00000008;
+    transition: transform 0.2s;
+}
+
+.info-card:hover {
+    transform: translateY(-4px);
+}
+
+.card-icon {
+    font-size: 28px;
+    margin-bottom: 14px;
+}
+
+.card-title {
+    color: #8290a3;
+    font-size: 14px;
+    margin-bottom: 9px;
+}
+
+.card-value {
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.card-unit {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* 최고·최저 기온 */
+.temperature-range {
+    background: white;
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.temperature-range h2 {
+    font-size: 17px;
+    margin-bottom: 20px;
+}
+
+.range-content {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.range-item {
+    flex: 1;
+}
+
+.range-label {
+    color: #8290a3;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.range-value {
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.high {
+    color: #ef795b;
+}
+
+.low {
+    color: #3985e8;
+}
+
+/* 하단 안내 */
+.footer {
+    text-align: center;
+    color: #8290a3;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-top: 20px;
+}
+
+/* 태블릿 및 모바일 반응형 */
+@media (max-width: 650px) {
+    body {
+        padding: 20px 13px;
+    }
+
+    .header h1 {
+        font-size: 22px;
+    }
+
+    .location-select {
+        width: 100%;
+    }
+
+    .main-weather {
+        padding: 25px;
+    }
+
+    .temperature {
+        font-size: 60px;
+    }
+
+    .weather-icon {
+        font-size: 65px;
+    }
+
+    .weather-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .info-card {
+        padding: 18px;
+    }
+
+    .card-value {
+        font-size: 23px;
+    }
+}
+
+@media (max-width: 360px) {
+    .weather-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- 1. 상단 제목 및 지역 선택 -->
+    <header class="header">
+        <div>
+            <h1>🌤 전국 날씨 대시보드</h1>
+            <p>지역을 선택하여 날씨 정보를 확인하세요.</p>
+        </div>
+
+        <!-- 지역 선택 메뉴 -->
+        <select id="citySelect" class="location-select">
+            <option value="서울">📍 서울특별시</option>
+            <option value="부산">📍 부산광역시</option>
+            <option value="제주">📍 제주특별자치도</option>
+            <option value="대전">📍 대전광역시</option>
+        </select>
+    </header>
+
+    <!-- 2. 현재 날씨 메인 정보 -->
+    <section class="main-weather" id="mainWeather">
+
+        <div class="main-top">
+            <div>
+                <div class="temperature" id="temperature">12°</div>
+                <div class="weather-status" id="weatherStatus">맑음</div>
+                <div class="feels-like">
+                    체감온도 <strong id="feelsLike">10°C</strong>
+                </div>
+            </div>
+
+            <div class="weather-icon" id="weatherIcon">☀️</div>
+        </div>
+
+        <div class="date" id="currentDate"></div>
+    </section>
+
+    <!-- 3. 주요 날씨 정보 -->
+    <section class="weather-grid">
+
+        <div class="info-card">
+            <div class="card-icon">🌡️</div>
+            <div class="card-title">현재 기온</div>
+            <div class="card-value">
+                <span id="currentTemp">12</span>
+                <span class="card-unit">°C</span>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">💧</div>
+            <div class="card-title">습도</div>
+            <div class="card-value">
+                <span id="humidity">45</span>
+                <span class="card-unit">%</span>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">💨</div>
+            <div class="card-title">풍속</div>
+            <div class="card-value">
+                <span id="windSpeed">2.5</span>
+                <span class="card-unit">m/s</span>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">🌡️</div>
+            <div class="card-title">체감온도</div>
+            <div class="card-value">
+                <span id="feelsTemp">10</span>
+                <span class="card-unit">°C</span>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">☁️</div>
+            <div class="card-title">날씨 상태</div>
+            <div class="card-value" id="condition">맑음</div>
+        </div>
+
+        <div class="info-card">
+            <div class="card-icon">📍</div>
+            <div class="card-title">선택 지역</div>
+            <div class="card-value" id="cityName">서울</div>
+        </div>
+
+    </section>
+
+    <!-- 4. 최고 및 최저 기온 -->
+    <section class="temperature-range">
+        <h2>📊 오늘의 기온 정보</h2>
+
+        <div class="range-content">
+
+            <div class="range-item">
+                <div class="range-label">🔺 최고 기온</div>
+                <div class="range-value high">
+                    <span id="maxTemp">16</span>°C
+                </div>
+            </div>
+
+            <div class="range-item">
+                <div class="range-label">🔻 최저 기온</div>
+                <div class="range-value low">
+                    <span id="minTemp">7</span>°C
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 5. 데이터 안내 -->
+    <footer class="footer">
+        본 앱은 HTML, CSS, JavaScript를 활용한 학습용 날씨 대시보드입니다.<br>
+        모든 날씨 정보는 가상 예시 데이터이며 실제 관측 정보가 아닙니다.<br>
+        외부 API를 사용하지 않습니다.
+    </footer>
+
+</div>
+
+<script>
+
+// ==========================================
+// STEP 01. 4개 지역의 학습용 날씨 데이터
+// ==========================================
+
+// 각 지역의 날씨 정보를 객체 배열 형태로 저장
+const weatherData = [
+    {
+        city: "서울",
+        temp: 12,
+        status: "맑음",
+        icon: "☀️",
+        max: 16,
+        min: 7,
+        humidity: 45,
+        wind: 2.5,
+        feels: 10
+    },
+    {
+        city: "부산",
+        temp: 16,
+        status: "구름 많음",
+        icon: "⛅",
+        max: 19,
+        min: 12,
+        humidity: 60,
+        wind: 3.2,
+        feels: 15
+    },
+    {
+        city: "제주",
+        temp: 18,
+        status: "비",
+        icon: "🌧️",
+        max: 21,
+        min: 15,
+        humidity: 85,
+        wind: 5.1,
+        feels: 17
+    },
+    {
+        city: "대전",
+        temp: 10,
+        status: "흐림",
+        icon: "☁️",
+        max: 14,
+        min: 6,
+        humidity: 55,
+        wind: 2.0,
+        feels: 8
+    }
+];
+
+
+// ==========================================
+// STEP 02. 날짜 표시 함수
+// ==========================================
+
+function displayDate() {
+
+    const today = new Date();
+
+    const dateText = today.toLocaleDateString("ko-KR", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "long"
+    });
+
+    document.getElementById("currentDate").textContent =
+        dateText + " · 학습용 데이터";
+}
+
+
+// ==========================================
+// STEP 03. 날씨 정보 화면 출력 함수
+// ==========================================
+
+// 전달받은 지역 데이터를 화면의 각 요소에 반영
+function displayWeather(data) {
+
+    // 현재 기온
+    document.getElementById("temperature").textContent =
+        data.temp + "°";
+
+    document.getElementById("currentTemp").textContent =
+        data.temp;
+
+    // 날씨 상태 및 아이콘
+    document.getElementById("weatherStatus").textContent =
+        data.status;
+
+    document.getElementById("weatherIcon").textContent =
+        data.icon;
+
+    document.getElementById("condition").textContent =
+        data.status;
+
+    // 체감온도
+    document.getElementById("feelsLike").textContent =
+        data.feels + "°C";
+
+    document.getElementById("feelsTemp").textContent =
+        data.feels;
+
+    // 최고 및 최저 기온
+    document.getElementById("maxTemp").textContent =
+        data.max;
+
+    document.getElementById("minTemp").textContent =
+        data.min;
+
+    // 습도 및 풍속
+    document.getElementById("humidity").textContent =
+        data.humidity;
+
+    document.getElementById("windSpeed").textContent =
+        data.wind;
+
+    // 선택한 지역 이름
+    document.getElementById("cityName").textContent =
+        data.city;
+}
+
+
+// ==========================================
+// STEP 04. 지역 선택 및 데이터 변경 함수
+// ==========================================
+
+// 지역 선택 메뉴 가져오기
+const citySelect = document.getElementById("citySelect");
+
+// 사용자가 지역을 변경하면 실행
+citySelect.addEventListener("change", function() {
+
+    // 선택한 지역 이름 가져오기
+    const selectedCity = citySelect.value;
+
+    // 객체 배열에서 해당 지역 데이터 검색
+    const selectedWeather = weatherData.find(function(item) {
+        return item.city === selectedCity;
+    });
+
+    // 해당 지역의 날씨 정보를 화면에 표시
+    if (selectedWeather) {
+        displayWeather(selectedWeather);
+    }
+
+});
+
+
+// ==========================================
+// STEP 05. 최초 화면 실행
+// ==========================================
+
+// 첫 번째 배열 데이터인 서울 정보 출력
+displayDate();
+displayWeather(weatherData[0]);
+
+</script>
+
+</body>
+</html>
